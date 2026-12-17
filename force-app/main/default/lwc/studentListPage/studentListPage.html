@@ -1,0 +1,186 @@
+<template>
+    <div class="students-page">
+        <div class="back-navigation">
+    <lightning-button
+        label="Back to Dashboard"
+        icon-name="utility:back"
+        variant="neutral"
+        onclick={handleBackToDashboard}>
+    </lightning-button>
+</div>
+
+        <div class="page-header">
+            <div>
+                <h1>Student Management</h1>
+                <p>Manage and view all registered students</p>
+            </div>
+
+            <button class="refresh-btn" onclick={handleRefresh}>
+                Refresh
+            </button>
+            <button class="refresh-btn" onclick={openNewStudentForm}>
+    + New Student
+            </button>
+        </div>
+
+        <div class="search-section">
+            <input
+                type="search"
+                placeholder="Search students by name..."
+                value={searchKey}
+                oninput={handleSearch}
+            />
+            <span>Total Students: {filteredStudents.length}</span>
+        </div>
+<template if:true={showNewStudentForm}>
+    <div class="student-form-card">
+        <h2>Register New Student</h2>
+
+        <lightning-record-edit-form
+            object-api-name="Student__c"
+            onsuccess={handleSuccess}
+            oncancel={closeNewStudentForm}>
+
+            <lightning-messages></lightning-messages>
+
+            <lightning-input-field
+                field-name="Student_Name__c">
+            </lightning-input-field>
+
+            <lightning-input-field
+                field-name="EMAIL__c">
+            </lightning-input-field>
+
+            <lightning-input-field
+                field-name="DEPARTMENT__c">
+            </lightning-input-field>
+
+            <lightning-input-field
+                field-name="GRADUATION_YEAR__c">
+            </lightning-input-field>
+
+            <div class="form-actions">
+                <lightning-button
+                    label="Cancel"
+                    onclick={closeNewStudentForm}>
+                </lightning-button>
+
+                <lightning-button
+                    type="submit"
+                    label="Save Student"
+                    variant="brand">
+                </lightning-button>
+            </div>
+
+        </lightning-record-edit-form>
+    </div>
+</template>
+<template if:true={showStudentDetails}>
+    <div class="student-form-card">
+        <h2>Student Details</h2>
+
+        <p><strong>Student Name:</strong> {selectedStudent.Student_Name__c}</p>
+        <p><strong>Email:</strong> {selectedStudent.EMAIL__c}</p>
+        <p><strong>Department:</strong> {selectedStudent.DEPARTMENT__c}</p>
+        <p><strong>Graduation Year:</strong> {selectedStudent.GRADUATION_YEAR__c}</p>
+
+        <div class="form-actions">
+            <lightning-button
+                label="Close"
+                onclick={closeStudentDetails}>
+            </lightning-button>
+        </div>
+    </div>
+</template>
+<template if:true={showEditStudentForm}>
+    <div class="student-form-card">
+        <h2>Edit Student Details</h2>
+
+        <lightning-record-edit-form
+            object-api-name="Student__c"
+            record-id={selectedStudent.Id}
+            onsuccess={handleEditSuccess}>
+
+            <lightning-messages></lightning-messages>
+
+            <lightning-input-field
+                field-name="Student_Name__c">
+            </lightning-input-field>
+
+            <lightning-input-field
+                field-name="EMAIL__c">
+            </lightning-input-field>
+
+            <lightning-input-field
+                field-name="DEPARTMENT__c">
+            </lightning-input-field>
+
+            <lightning-input-field
+                field-name="GRADUATION_YEAR__c">
+            </lightning-input-field>
+
+            <div class="form-actions">
+                <lightning-button
+                    label="Cancel"
+                    onclick={closeEditStudentForm}>
+                </lightning-button>
+
+                <lightning-button
+                    type="submit"
+                    label="Update Student"
+                    variant="brand">
+                </lightning-button>
+            </div>
+
+        </lightning-record-edit-form>
+    </div>
+</template>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Graduation Year</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <template for:each={filteredStudents} for:item="student">
+                        <tr key={student.Id}>
+                            <td>{student.Student_Name__c}</td>
+                            <td>{student.EMAIL__c}</td>
+                            <td>{student.DEPARTMENT__c}</td>
+                            <td>{student.GRADUATION_YEAR__c}</td>
+                            <td>
+    <lightning-button
+        label="View"
+        variant="brand-outline"
+        data-id={student.Id}
+        onclick={handleViewStudent}>
+    </lightning-button>
+    <lightning-button
+    label="Edit"
+    variant="brand"
+    data-id={student.Id}
+    onclick={handleEditStudent}>
+    </lightning-button>
+                            </td>
+                        </tr>
+                    </template>
+
+                    <template if:false={hasStudents}>
+                        <tr>
+                            <td colspan="4" class="empty-message">
+                                No student records found.
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</template>

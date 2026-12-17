@@ -1,0 +1,250 @@
+<template>
+    <div class="jobs-page">
+        <div class="back-navigation">
+    <lightning-button
+        label="Back to Dashboard"
+        icon-name="utility:back"
+        variant="neutral"
+        onclick={handleBackToDashboard}>
+    </lightning-button>
+</div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1>Job Openings</h1>
+                <p>Manage all available job opportunities</p>
+            </div>
+
+            <div class="header-actions">
+                <button class="refresh-btn" onclick={handleRefresh}>
+                    Refresh
+                </button>
+
+                <lightning-button
+                    label="New Job Opening"
+                    icon-name="utility:add"
+                    variant="brand"
+                    onclick={openNewJobForm}>
+                </lightning-button>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <input
+                type="text"
+                placeholder="Search job openings..."
+                oninput={handleSearch}
+            />
+            <span>Total Jobs: {filteredJobs.length}</span>
+        </div>
+
+        <!-- Job Openings Table -->
+        <template if:true={hasJobs}>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Created Date</th>
+                            <th>Job Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <template for:each={filteredJobs} for:item="job">
+                            <tr key={job.Id}>
+                                <td>{job.Name}</td>
+                                <td>{job.CreatedDate}</td>
+                                <td>{job.Job_Stetus__c}</td>
+
+                                <td>
+                                    <lightning-button
+                                        label="View"
+                                        icon-name="utility:preview"
+                                        variant="brand-outline"
+                                        data-id={job.Id}
+                                        onclick={handleViewJob}>
+                                    </lightning-button>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+
+        <template if:false={hasJobs}>
+            <p class="empty-message">No job openings found.</p>
+        </template>
+
+    </div>
+
+    <!-- NEW JOB OPENING POPUP -->
+    <template if:true={showNewJobForm}>
+        <div class="job-modal-overlay">
+
+            <div class="student-form-card">
+                <h2>New Job Opening</h2>
+
+                <lightning-record-edit-form
+                    object-api-name="Job_Opening__c"
+                    onsuccess={handleCreateSuccess}>
+
+                    <lightning-messages></lightning-messages>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Job Title</label>
+                        <lightning-input-field field-name="Job_Title__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Company</label>
+                        <lightning-input-field field-name="Company__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Job Location</label>
+                        <lightning-input-field field-name="Job_Location__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Job Description</label>
+                        <lightning-input-field field-name="Job_Discription__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Experience</label>
+                        <lightning-input-field field-name="Experience__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Minimum CGPA</label>
+                        <lightning-input-field field-name="Minimum_CGPA__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Required Skills</label>
+                        <lightning-input-field field-name="Required_Skills__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Salary Package</label>
+                        <lightning-input-field field-name="Currency__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Job Status</label>
+                        <lightning-input-field field-name="Job_Stetus__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Last Date to Apply</label>
+                        <lightning-input-field field-name="Last_Date_to_Apply__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="job-form-field">
+                        <label class="job-field-label">Expected Joining Date</label>
+                        <lightning-input-field field-name="Expected_Joining_date__c" variant="label-hidden"></lightning-input-field>
+                    </div>
+
+                    <div class="form-actions">
+                        <lightning-button
+                            label="Cancel"
+                            onclick={closeNewJobForm}>
+                        </lightning-button>
+
+                        <lightning-button
+                            label="Save Job"
+                            variant="brand"
+                            type="submit">
+                        </lightning-button>
+                    </div>
+
+                </lightning-record-edit-form>
+            </div>
+        </div>
+    </template>
+
+    <!-- VIEW JOB DETAILS POPUP -->
+    <template if:true={showJobDetails}>
+        <div class="job-modal-overlay">
+
+            <div class="student-form-card job-details-card">
+
+                <h2>Job Opening Details</h2>
+
+                <template if:true={selectedJob}>
+
+                    <div class="job-detail-item">
+                        <label>Job Title</label>
+                        <p>{selectedJob.Job_Title__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Company</label>
+                        <p>{selectedJob.Company__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Job Location</label>
+                        <p>{selectedJob.Job_Location__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Experience</label>
+                        <p>{selectedJob.Experience__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Minimum CGPA</label>
+                        <p>{selectedJob.Minimum_CGPA__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Salary Package</label>
+                        <p>{selectedJob.Currency__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Job Status</label>
+                        <p>{selectedJob.Job_Stetus__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Required Skills</label>
+                        <p>{selectedJob.Required_Skills__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Job Description</label>
+                        <p>{selectedJob.Job_Discription__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Last Date to Apply</label>
+                        <p>{selectedJob.Last_Date_to_Apply__c}</p>
+                    </div>
+
+                    <div class="job-detail-item">
+                        <label>Expected Joining Date</label>
+                        <p>{selectedJob.Expected_Joining_date__c}</p>
+                    </div>
+
+                </template>
+
+                <div class="form-actions">
+                    <lightning-button
+                        label="Close"
+                        variant="neutral"
+                        onclick={closeJobDetails}>
+                    </lightning-button>
+                </div>
+
+            </div>
+        </div>
+    </template>
+
+</template>

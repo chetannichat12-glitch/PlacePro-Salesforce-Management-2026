@@ -1,0 +1,214 @@
+<template>
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">SP</div>
+                <div>
+                    <h2>PlacePro</h2>
+                    <p>Management System</p>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <p class="nav-heading">MAIN MENU</p>
+
+                <a class="nav-item active">
+                    <lightning-icon icon-name="utility:dashboard" size="small"></lightning-icon>
+                    <span>Dashboard</span>
+                </a>
+
+                <a class="nav-item"
+   data-object="Student__c"
+   onclick={navigateToObject}>
+    <lightning-icon icon-name="utility:people" size="small"></lightning-icon>
+    <span>Students</span>
+                </a>
+
+                <a class="nav-item"
+   data-object="Job_Opening__c"
+   onclick={navigateToObject}>
+                    <lightning-icon icon-name="utility:case" size="small"></lightning-icon>
+                    <span>Job Openings</span>
+                </a>
+
+                <a class="nav-item"
+   data-object="Application__c"
+   onclick={navigateToObject}>
+                    <lightning-icon icon-name="utility:form" size="small"></lightning-icon>
+                    <span>Applications</span>
+                </a>
+
+                <a class="nav-item"
+   data-object="Placement_Record__c"
+   onclick={navigateToObject}>
+                    <lightning-icon icon-name="utility:success" size="small"></lightning-icon>
+                    <span>Placements</span>
+                </a>
+
+                <p class="nav-heading">REPORTS</p>
+
+                <a class="nav-item">
+                    <lightning-icon icon-name="utility:chart" size="small"></lightning-icon>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Student Placement Portal</p>
+                <span>Version 1.0</span>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main class="main-content">
+
+            <header class="top-header">
+                <div>
+                    <p class="welcome-text">WELCOME BACK!</p>
+                    <h1>Dashboard Overview</h1>
+                    <p class="subtitle">
+                        Here's what's happening in your placement system.
+                    </p>
+                </div>
+
+                <div class="profile">
+                    <lightning-icon icon-name="utility:notification" size="medium"></lightning-icon>
+                    <div class="avatar">A</div>
+                    <div>
+                        <strong>Administrator</strong>
+                        <p>Placement Team</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Statistics Cards -->
+            <section class="stats-grid">
+
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <lightning-icon icon-name="utility:people" size="medium"></lightning-icon>
+                    </div>
+                    <p>Total Students</p>
+                    <h2>{totalStudents}</h2>
+                    <span>Registered Students</span>
+                </div>
+
+                <div class="stat-card purple">
+                    <div class="stat-icon">
+                        <lightning-icon icon-name="utility:case" size="medium"></lightning-icon>
+                    </div>
+                    <p>Job Openings</p>
+                    <h2>{totalJobOpenings}</h2>
+                    <span>Available Opportunities</span>
+                </div>
+
+                <div class="stat-card orange">
+                    <div class="stat-icon">
+                        <lightning-icon icon-name="utility:form" size="medium"></lightning-icon>
+                    </div>
+                    <p>Applications</p>
+                    <h2>{totalApplications}</h2>
+                    <span>Total Applications</span>
+                </div>
+
+                <div class="stat-card green">
+                    <div class="stat-icon">
+                        <lightning-icon icon-name="utility:success" size="medium"></lightning-icon>
+                    </div>
+                    <p>Placements</p>
+                    <h2>{totalPlacements}</h2>
+                    <span>Successfully Placed</span>
+                </div>
+
+            </section>
+
+            <!-- Dashboard Content -->
+            <section class="content-grid">
+
+                <!-- Recent Registrations -->
+                <div class="content-card">
+                    <div class="card-heading">
+                        <div>
+                            <h2>Recent Registrations</h2>
+                            <p>Latest students registered in the system</p>
+                        </div>
+                        <span class="view-label">Students</span>
+                    </div>
+
+                    <template if:true={hasRecentStudents}>
+                        <div class="students-list">
+
+                            <template for:each={recentStudents} for:item="student">
+                                <div class="student-row" key={student.email}>
+                                    <div class="student-info">
+                                        <h3>{student.studentName}</h3>
+                                        <p>{student.email}</p>
+                                    </div>
+
+                                    <div class="student-details">
+                                        <span>{student.department}</span>
+                                        <span>{student.graduationYear}</span>
+                                    </div>
+                                </div>
+                            </template>
+
+                        </div>
+                    </template>
+
+                    <template if:false={hasRecentStudents}>
+                        <div class="empty-state">
+                            <lightning-icon icon-name="utility:people" size="large"></lightning-icon>
+                            <h3>No Student Registrations Found</h3>
+                            <p>Student records will appear here.</p>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Placement Overview -->
+                <div class="content-card placement-card">
+                    <div class="card-heading">
+                        <div>
+                            <h2>Placement Overview</h2>
+                            <p>Placement performance</p>
+                        </div>
+                    </div>
+
+                    <div class="placement-empty">
+
+    <div class="placement-circle">
+        {totalPlacements}
+    </div>
+
+    <h3>Total Successful Placements</h3>
+
+    <p>
+        Out of {totalStudents} registered students
+    </p>
+
+    <div class="placement-summary">
+        <div>
+            <strong>{totalPlacements}</strong>
+            <span>Placements</span>
+        </div>
+
+        <div>
+            <strong>{totalStudents}</strong>
+            <span>Total Students</span>
+        </div>
+    </div>
+
+    </div>
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <span>Student Placement Management System</span>
+                <span>Powered by Salesforce</span>
+            </footer>
+
+        </main>
+    </div>
+</template>
